@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Permite HTTP solo hacia el servidor backend interno -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.100.14</domain>
+    </domain-config>
+    <!-- Bloquea cleartext hacia cualquier otro destino -->
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
