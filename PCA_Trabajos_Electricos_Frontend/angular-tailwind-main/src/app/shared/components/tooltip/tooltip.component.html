@@ -1,0 +1,11 @@
+<div class="relative group">
+    <!-- Contenido del botón o elemento -->
+    <ng-content></ng-content>
+  
+    <!-- Tooltip -->
+    <div
+      class="absolute hidden group-hover:block bg-gray-800 text-white text-xs rounded py-1 px-2 whitespace-nowrap z-50"
+      [ngClass]="getPositionClasses()">
+      {{ text }}
+    </div>
+  </div>

@@ -1,0 +1,119 @@
+<div class="p-4">
+  <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-900">Equipos Externos</h2>
+      <p class="text-sm text-gray-500">
+        Registro y administración de equipos externos
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="w-full sm:w-64">
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text"
+            placeholder="Buscar equipo..."
+            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-700 shadow-sm placeholder:text-slate-400 focus:border-[#093E80] focus:outline-none focus:ring-2 focus:ring-[#093E80]/20 transition"
+            [(ngModel)]="filtro" />
+        </div>
+      </div>
+
+      <button type="button"
+        class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 active:scale-95 whitespace-nowrap"
+        (click)="crearNuevoEquipo()">
+        <svg class="mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Crear nuevo
+      </button>
+    </div>
+  </div>
+
+  <div class="border-base-content/8 rounded-xl border bg-background shadow-sm overflow-x-auto">
+    <table class="w-full text-left text-sm text-gray-500">
+      <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+          <th class="px-5 py-3">Tipo de equipo</th>
+          <th class="px-5 py-3">Equipo</th>
+          <th class="px-5 py-3">Identificador</th>
+          <th class="px-5 py-3">Serie</th>
+          <th class="px-5 py-3">Fabricante</th>
+          <th class="px-5 py-3">Año</th>
+          <th class="px-5 py-3">Ubicación</th>
+          <th class="px-5 py-3">Estado</th>
+          <th class="w-72 px-5 py-3">Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngIf="cargando">
+          <td colspan="9" class="px-4 py-6 text-center text-gray-500">
+            Cargando equipos...
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && equiposFiltrados.length === 0">
+          <td colspan="9" class="px-4 py-6 text-center text-gray-500">
+            No hay equipos para mostrar.
+          </td>
+        </tr>
+
+        <ng-container *ngIf="!cargando">
+          <tr *ngFor="let p of equiposFiltrados; let i = index; trackBy: trackByEquipo" class="border-b bg-white transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.strtipoequipo ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.strequipo ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.stridentificador ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 font-mono text-gray-800">
+              {{ p.strserie ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.strfabricante ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.intanio ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3 text-gray-800">
+              {{ p.strubicacion ?? '-' }}
+            </td>
+
+            <td class="px-4 py-3">
+                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                  [class.bg-green-100]="(p.blestado ?? p.activo) === true"
+                  [class.text-green-700]="(p.blestado ?? p.activo) === true"
+                  [class.bg-red-100]="(p.blestado ?? p.activo) !== true"
+                  [class.text-red-700]="(p.blestado ?? p.activo) !== true">
+                  {{ (p.blestado ?? p.activo) === true ? 'Activo' : 'Inactivo' }}
+                </span>
+            </td>
+
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-1">
+                <app-table-action-btn type="view" title="Ver detalle" (clicked)="verDetalleEquipo(p)"/>
+                <app-table-action-btn type="edit" title="Editar" (clicked)="editarEquipo(p)"/>
+                <app-table-action-btn
+                  [type]="(p.blestado ?? p.activo) === true ? 'deactivate' : 'activate'"
+                  [title]="(p.blestado ?? p.activo) === true ? 'Desactivar' : 'Activar'"
+                  (clicked)="toggleEstadoEquipo(p)"/>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>

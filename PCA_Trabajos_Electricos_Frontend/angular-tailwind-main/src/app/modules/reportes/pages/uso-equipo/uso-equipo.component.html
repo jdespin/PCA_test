@@ -1,0 +1,193 @@
+<div class="p-4">
+
+  <!-- Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-900">Uso de Equipos</h2>
+      <p class="text-sm text-gray-500">Historial de solicitudes y devoluciones de equipos internos</p>
+    </div>
+    @if (buscado && registrosFiltrados.length > 0) {
+      <button type="button"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+        style="background:#093E80"
+        (click)="exportarPDF()">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        Exportar PDF
+      </button>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="mb-5 rounded-xl border border-gray-200 bg-white p-4">
+    <p class="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-3">Filtros</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-foreground">Fecha desde</label>
+        <div class="flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary cursor-pointer"
+          (click)="dDesde.showPicker()">
+          <input #dDesde type="date"
+            class="flex-1 border-none bg-transparent px-3 py-2 text-sm outline-none cursor-pointer"
+            [(ngModel)]="fechaDesde" name="fechaDesde" />
+          <div class="flex h-full items-center justify-center bg-gray-50 border-l border-gray-300 px-3 py-2 text-gray-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-sm font-medium text-foreground">Fecha hasta</label>
+        <div class="flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary cursor-pointer"
+          (click)="dHasta.showPicker()">
+          <input #dHasta type="date"
+            class="flex-1 border-none bg-transparent px-3 py-2 text-sm outline-none cursor-pointer"
+            [(ngModel)]="fechaHasta" name="fechaHasta" />
+          <div class="flex h-full items-center justify-center bg-gray-50 border-l border-gray-300 px-3 py-2 text-gray-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-1">
+        <label class="mb-1.5 block text-sm font-medium text-foreground">Buscar técnico o equipo</label>
+        <div class="flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white transition-all focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+          <input type="text"
+            class="flex-1 border-none bg-transparent px-3 py-2 text-sm outline-none"
+            [(ngModel)]="filtroTecnico" name="filtroTecnico"
+            placeholder="Nombre o equipo..." />
+          <div class="flex h-full items-center justify-center bg-gray-50 border-l border-gray-300 px-3 py-2 text-gray-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button type="button"
+          class="flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-white transition"
+          style="background:#093E80"
+          (click)="buscar()">
+          Buscar
+        </button>
+        @if (buscado) {
+          <button type="button"
+            class="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 transition"
+            (click)="limpiar()">
+            Limpiar
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabla -->
+  @if (cargando) {
+    <div class="flex items-center justify-center py-16">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+      <span class="ml-3 text-sm text-gray-500">Cargando registros...</span>
+    </div>
+  } @else if (!buscado) {
+    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-16 text-center">
+      <svg class="h-10 w-10 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      <p class="text-sm font-medium text-gray-500">Selecciona un rango de fechas y pulsa <strong>Buscar</strong></p>
+      <p class="text-xs text-gray-400 mt-1">También puedes buscar sin filtros para ver todos los registros</p>
+    </div>
+  } @else if (registrosFiltrados.length === 0) {
+    <div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-16 text-center">
+      <svg class="h-10 w-10 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <p class="text-sm font-medium text-gray-500">No se encontraron registros para los filtros aplicados</p>
+    </div>
+  } @else {
+    <div class="mb-2 flex items-center justify-between">
+      <span class="text-xs text-gray-400">{{ registrosFiltrados.length }} registro(s) encontrado(s)</span>
+    </div>
+
+    <div class="border-base-content/8 rounded-xl border bg-background shadow-sm overflow-x-auto">
+      <table class="w-full text-left text-sm text-gray-500">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-700 dark:bg-gray-700 dark:text-gray-400">
+          <tr>
+            <th class="px-5 py-3">Técnico</th>
+            <th class="px-5 py-3">Equipo</th>
+            <th class="px-5 py-3">Marca / Modelo</th>
+            <th class="px-5 py-3">Serie</th>
+            <th class="px-5 py-3">Fecha solicitud</th>
+            <th class="px-5 py-3">Fecha devolución</th>
+            <th class="px-5 py-3 text-center">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of registrosFiltrados; track r.iduso) {
+            <tr class="border-b bg-white transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+
+              <!-- Técnico -->
+              <td class="px-5 py-3 font-medium text-gray-900">
+                <div class="flex items-center gap-2">
+                  <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                    style="background:#093E80">
+                    {{ (r.strnombretecnico ?? '?')[0]?.toUpperCase() }}
+                  </div>
+                  {{ r.strnombretecnico ?? '—' }}
+                </div>
+              </td>
+
+              <!-- Equipo -->
+              <td class="px-5 py-3">
+                <span class="badge badge-soft badge-info rounded-full text-xs">
+                  {{ r.strequipo ?? '—' }}
+                </span>
+              </td>
+
+              <!-- Marca / Modelo -->
+              <td class="px-5 py-3 text-gray-700">
+                {{ r.strmarca ?? '' }} {{ r.strmodelo ?? '' }}
+              </td>
+
+              <!-- Serie -->
+              <td class="px-5 py-3 font-mono text-gray-500">{{ r.strserie ?? '—' }}</td>
+
+              <!-- Fecha solicitud -->
+              <td class="px-5 py-3 text-gray-700 whitespace-nowrap">
+                {{ formatFechaHora(r.dtfechainicio) }}
+              </td>
+
+              <!-- Fecha devolución -->
+              <td class="px-5 py-3 whitespace-nowrap">
+                @if (r.dtfechafin) {
+                  <span class="text-gray-700">{{ formatFechaHora(r.dtfechafin) }}</span>
+                } @else {
+                  <span class="text-gray-400">—</span>
+                }
+              </td>
+
+              <!-- Estado -->
+              <td class="px-5 py-3 text-center">
+                @if (r.blactivo) {
+                  <span class="badge badge-soft badge-warning rounded-full text-xs">
+                    En uso
+                  </span>
+                } @else {
+                  <span class="badge badge-soft badge-success rounded-full text-xs">
+                    Devuelto
+                  </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

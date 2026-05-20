@@ -1,0 +1,54 @@
+<div
+  class="max-h-0 overflow-hidden pt-1 pl-4 transition-all duration-500"
+  [ngClass]="{ hidden: !menuService.showSideBar, 'max-h-screen': submenu.expanded }">
+  <ul class="flex flex-col border-l border-dashed border-border pl-2 text-muted-foreground">
+    @for (sub of submenu.children; track sub) {
+      <li>
+        <div class="flex w-full rounded text-muted-foreground hover:bg-card hover:text-foreground" (click)="toggleMenu(sub)">
+          <!-- Icon -->
+          @if (sub.icon) {
+            <div class="flex-none p-2 ml-2">
+              <svg-icon src="{{ sub.icon }}" [svgClass]="'h-5 w-5 text-muted-foreground/50'"> </svg-icon>
+            </div>
+          }
+
+          <!-- Condition -->
+          <ng-container
+            [ngTemplateOutlet]="sub.children ? childMenu : parentMenu"
+            [ngTemplateOutletContext]="{ sub: sub }">
+          </ng-container>
+
+          <!-- Parent Menu -->
+          <ng-template #parentMenu let-sub="sub">
+            <a
+              [routerLink]="sub.route"
+              routerLinkActive="text-primary"
+              [routerLinkActiveOptions]="{ exact: true }"
+              [ngClass]="sub.icon ? 'px-2' : 'px-4'"
+              class="inline-block w-full py-2 text-xs font-semibold">
+              {{ sub.label }}
+            </a>
+          </ng-template>
+
+          <!-- Child Menu -->
+          <ng-template #childMenu let-sub="sub">
+            <a
+              [ngClass]="sub.icon ? 'px-2' : 'px-4'"
+              class="inline-block w-full cursor-pointer py-2 text-xs font-semibold">
+              {{ sub.label }}
+            </a>
+            <button
+              [ngClass]="{ hidden: !menuService.showSideBar, 'rotate-90': sub.expanded }"
+              class="flex items-center p-1 text-muted-foreground transition-all duration-500">
+              <svg-icon src="assets/icons/heroicons/solid/chevron-right.svg" [svgClass]="'h-5 w-5'"> </svg-icon>
+            </button>
+          </ng-template>
+        </div>
+        <!-- Submenu items -->
+        @if (sub.children?.length) {
+          <app-sidebar-submenu [submenu]="sub"></app-sidebar-submenu>
+        }
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,15 @@
+<button type="button"
+  [title]="title"
+  [disabled]="disabled"
+  (click)="clicked.emit()"
+  [class]="buttonClass">
+  @if (loading) {
+    <span class="h-4 w-4 animate-spin rounded-full border-2 block" [class]="spinnerClass"></span>
+  } @else {
+    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      @for (d of paths; track d) {
+        <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="d"/>
+      }
+    </svg>
+  }
+</button>
